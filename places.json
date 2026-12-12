@@ -1,0 +1,37 @@
+{
+  "Tokyo": [
+    {"name": "Senso-ji Temple + Nakamise Street", "type": "History", "desc": "Tokyo's oldest temple, with a classic shopping street leading up to it (Asakusa)"},
+    {"name": "Meiji Jingu Shrine", "type": "History", "desc": "Forested Shinto shrine right next to Harajuku, peaceful contrast to the city"},
+    {"name": "Imperial Palace East Gardens", "type": "History", "desc": "Peaceful historic palace grounds in the heart of the city (Chiyoda)"},
+    {"name": "Yanaka (old town)", "type": "History", "desc": "Low-rise, temple-dense neighborhood that survived WWII bombing - old Tokyo vibe"},
+    {"name": "Shibuya Crossing", "type": "Modern", "desc": "World's busiest pedestrian crossing, iconic Tokyo photo op"},
+    {"name": "Shibuya Sky", "type": "Modern", "desc": "Rooftop observation deck with panoramic skyline views"},
+    {"name": "Takeshita Street", "type": "Modern", "desc": "Harajuku youth fashion street, crepes and pop-culture shops"},
+    {"name": "Tokyo Metropolitan Government Building Observatory", "type": "Modern", "desc": "Free observation deck in Shinjuku with skyline views"},
+    {"name": "Akihabara", "type": "Modern", "desc": "Electronics, anime/manga, arcades - pop culture district"},
+    {"name": "teamLab Planets (Toyosu)", "type": "Modern", "desc": "Immersive digital art museum in Toyosu, near Toyosu Market"},
+    {"name": "teamLab Borderless (Azabudai Hills)", "type": "Modern", "desc": "Immersive digital art museum, moved to Azabudai Hills in 2024, near Tokyo Tower"},
+    {"name": "Tokyo Tower", "type": "Modern", "desc": "Classic Tokyo skyline landmark and viewing deck"},
+    {"name": "Shinjuku Gyoen", "type": "Nature", "desc": "Large traditional garden in central Shinjuku"},
+    {"name": "Tsukiji Outer Market", "type": "Food", "desc": "Street food, sushi breakfast stalls, knives and tea shops (Ginza area)"},
+    {"name": "Toyosu Market", "type": "Food", "desc": "Relocated inner wholesale market - tuna auction viewing (early AM)"},
+    {"name": "Omoide Yokocho", "type": "Food", "desc": "Tiny alley of yakitori/izakaya stalls in Shinjuku, great casual dinner spot"},
+    {"name": "Ginza dining district", "type": "Food", "desc": "Upscale shopping and dining district"},
+    {"name": "✈️ Haneda Airport (HND)", "type": "Transport", "desc": "Arrival/departure airport for the trip (AC1 connection from Toronto)"},
+    {"name": "🚄 Tokyo Station", "type": "Transport", "desc": "Shinkansen station used for Tokyo <-> Kyoto Nozomi trains"}
+  ],
+  "Kyoto": [
+    {"name": "Fushimi Inari Shrine", "type": "History", "desc": "Iconic shrine with thousands of vermillion torii gates up the mountain"},
+    {"name": "Kinkaku-ji (Golden Pavilion)", "type": "History", "desc": "Zen temple covered in gold leaf, reflecting over a pond"},
+    {"name": "Kiyomizu-dera Temple", "type": "History", "desc": "Historic wooden temple on stilts with sweeping city views"},
+    {"name": "Arashiyama Bamboo Grove", "type": "Nature", "desc": "Towering bamboo path, often paired with the nearby monkey park and river"},
+    {"name": "Gion District", "type": "History", "desc": "Traditional geisha district - wooden teahouses, chance to spot geiko/maiko in the evening"},
+    {"name": "Nijo Castle", "type": "History", "desc": "Shogun's former castle with nightingale floors and moated grounds"},
+    {"name": "Ginkaku-ji (Silver Pavilion)", "type": "History", "desc": "Zen temple with a moss garden and sand garden, quieter than Kinkaku-ji"},
+    {"name": "Philosopher's Path", "type": "Nature", "desc": "Peaceful canal-side walking path lined with cherry trees, connects to Ginkaku-ji"},
+    {"name": "Nishiki Market", "type": "Food", "desc": "Narrow covered market street - Kyoto's kitchen, great for street food snacking"},
+    {"name": "Pontocho Alley", "type": "Food", "desc": "Atmospheric narrow alley of traditional restaurants and bars along the river"},
+    {"name": "Uji (day trip)", "type": "History", "desc": "Matcha capital of Japan + Byodo-in Temple, short train ride from Kyoto"},
+    {"name": "🚄 Kyoto Station", "type": "Transport", "desc": "Shinkansen station used for Kyoto <-> Tokyo Nozomi trains"}
+  ]
+}

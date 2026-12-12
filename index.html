@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan Trip Map — Tokyo &amp; Kyoto</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+  :root { --ink:#1f2933; --muted:#6b7280; --bg:#ffffff; --line:#e5e7eb; --accent:#c0392b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); }
+  body { display:flex; flex-direction:column; }
+  header {
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--line);
+    box-shadow:0 1px 4px rgba(0,0,0,.06); z-index:1000;
+  }
+  header h1 { margin:0; font-size:18px; font-weight:650; letter-spacing:.2px; }
+  header h1 span { color:var(--accent); }
+  .btns { display:flex; gap:6px; }
+  .btns button {
+    font:inherit; font-size:14px; padding:6px 14px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--line); background:#f9fafb; color:var(--ink); transition:all .15s;
+  }
+  .btns button:hover { background:#f1f5f9; }
+  .btns button.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  #map { flex:1; }
+  .legend {
+    background:rgba(255,255,255,.95); padding:10px 12px; border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15); font-size:13px; line-height:1.4;
+  }
+  .legend h4 { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
+  .legend .row { display:flex; align-items:center; gap:8px; margin:3px 0; }
+  .legend .dot { width:12px; height:12px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+  .legend .count { color:var(--muted); margin-left:auto; padding-left:10px; }
+  .leaflet-popup-content-wrapper { border-radius:10px; }
+  .leaflet-popup-content { margin:12px 14px; }
+  .popup-name { font-weight:650; font-size:15px; margin-bottom:4px; }
+  .popup-type { display:inline-block; font-size:11px; font-weight:600; color:#fff; padding:2px 8px; border-radius:999px; margin-bottom:6px; letter-spacing:.3px; }
+  .popup-city { font-size:11px; color:var(--muted); margin-left:6px; }
+  .popup-desc { font-size:13px; color:#374151; line-height:1.4; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Japan Trip <span>·</span> Tokyo &amp; Kyoto</h1>
+  <div class="btns">
+    <button data-view="All" class="active">All</button>
+    <button data-view="Tokyo">Tokyo</button>
+    <button data-view="Kyoto">Kyoto</button>
+  </div>
+</header>
+<div id="map"></div>
+
+<script>
+// Data from places.json, with real-world coordinates added.
+const PLACES = {
+  Tokyo: [
+    {name:"Senso-ji Temple + Nakamise Street", type:"History", desc:"Tokyo's oldest temple, with a classic shopping street leading up to it (Asakusa)", lat:35.7148, lng:139.7967},
+    {name:"Meiji Jingu Shrine", type:"History", desc:"Forested Shinto shrine right next to Harajuku, peaceful contrast to the city", lat:35.6764, lng:139.6993},
+    {name:"Imperial Palace East Gardens", type:"History", desc:"Peaceful historic palace grounds in the heart of the city (Chiyoda)", lat:35.6863, lng:139.7568},
+    {name:"Yanaka (old town)", type:"History", desc:"Low-rise, temple-dense neighborhood that survived WWII bombing - old Tokyo vibe", lat:35.7275, lng:139.7663},
+    {name:"Shibuya Crossing", type:"Modern", desc:"World's busiest pedestrian crossing, iconic Tokyo photo op", lat:35.6595, lng:139.7005},
+    {name:"Shibuya Sky", type:"Modern", desc:"Rooftop observation deck with panoramic skyline views", lat:35.6584, lng:139.7022},
+    {name:"Takeshita Street", type:"Modern", desc:"Harajuku youth fashion street, crepes and pop-culture shops", lat:35.6716, lng:139.7031},
+    {name:"Tokyo Metropolitan Government Building Observatory", type:"Modern", desc:"Free observation deck in Shinjuku with skyline views", lat:35.6896, lng:139.6917},
+    {name:"Akihabara", type:"Modern", desc:"Electronics, anime/manga, arcades - pop culture district", lat:35.6984, lng:139.7731},
+    {name:"teamLab Planets (Toyosu)", type:"Modern", desc:"Immersive digital art museum in Toyosu, near Toyosu Market", lat:35.6491, lng:139.7898},
+    {name:"teamLab Borderless (Azabudai Hills)", type:"Modern", desc:"Immersive digital art museum, moved to Azabudai Hills in 2024, near Tokyo Tower", lat:35.6606, lng:139.7404},
+    {name:"Tokyo Tower", type:"Modern", desc:"Classic Tokyo skyline landmark and viewing deck", lat:35.6586, lng:139.7454},
+    {name:"Shinjuku Gyoen", type:"Nature", desc:"Large traditional garden in central Shinjuku", lat:35.6852, lng:139.7101},
+    {name:"Tsukiji Outer Market", type:"Food", desc:"Street food, sushi breakfast stalls, knives and tea shops (Ginza area)", lat:35.6655, lng:139.7707},
+    {name:"Toyosu Market", type:"Food", desc:"Relocated inner wholesale market - tuna auction viewing (early AM)", lat:35.6455, lng:139.7849},
+    {name:"Omoide Yokocho", type:"Food", desc:"Tiny alley of yakitori/izakaya stalls in Shinjuku, great casual dinner spot", lat:35.6931, lng:139.6996},
+    {name:"Ginza dining district", type:"Food", desc:"Upscale shopping and dining district", lat:35.6717, lng:139.7650},
+    {name:"✈️ Haneda Airport (HND)", type:"Transport", desc:"Arrival/departure airport for the trip (AC1 connection from Toronto)", lat:35.5494, lng:139.7798},
+    {name:"🚄 Tokyo Station", type:"Transport", desc:"Shinkansen station used for Tokyo <-> Kyoto Nozomi trains", lat:35.6812, lng:139.7671}
+  ],
+  Kyoto: [
+    {name:"Fushimi Inari Shrine", type:"History", desc:"Iconic shrine with thousands of vermillion torii gates up the mountain", lat:34.9671, lng:135.7727},
+    {name:"Kinkaku-ji (Golden Pavilion)", type:"History", desc:"Zen temple covered in gold leaf, reflecting over a pond", lat:35.0394, lng:135.7292},
+    {name:"Kiyomizu-dera Temple", type:"History", desc:"Historic wooden temple on stilts with sweeping city views", lat:34.9949, lng:135.7850},
+    {name:"Arashiyama Bamboo Grove", type:"Nature", desc:"Towering bamboo path, often paired with the nearby monkey park and river", lat:35.0170, lng:135.6713},
+    {name:"Gion District", type:"History", desc:"Traditional geisha district - wooden teahouses, chance to spot geiko/maiko in the evening", lat:35.0037, lng:135.7752},
+    {name:"Nijo Castle", type:"History", desc:"Shogun's former castle with nightingale floors and moated grounds", lat:35.0142, lng:135.7481},
+    {name:"Ginkaku-ji (Silver Pavilion)", type:"History", desc:"Zen temple with a moss garden and sand garden, quieter than Kinkaku-ji", lat:35.0270, lng:135.7982},
+    {name:"Philosopher's Path", type:"Nature", desc:"Peaceful canal-side walking path lined with cherry trees, connects to Ginkaku-ji", lat:35.0213, lng:135.7942},
+    {name:"Nishiki Market", type:"Food", desc:"Narrow covered market street - Kyoto's kitchen, great for street food snacking", lat:35.0050, lng:135.7649},
+    {name:"Pontocho Alley", type:"Food", desc:"Atmospheric narrow alley of traditional restaurants and bars along the river", lat:35.0055, lng:135.7710},
+    {name:"Uji (day trip)", type:"History", desc:"Matcha capital of Japan + Byodo-in Temple, short train ride from Kyoto", lat:34.8893, lng:135.8077},
+    {name:"🚄 Kyoto Station", type:"Transport", desc:"Shinkansen station used for Kyoto <-> Tokyo Nozomi trains", lat:34.9858, lng:135.7581}
+  ]
+};
+
+const TYPE_COLORS = {
+  History:   "#8B5A2B", // brown
+  Modern:    "#2563EB", // blue
+  Nature:    "#16A34A", // green
+  Food:      "#EA7317", // orange
+  Transport: "#7C3AED"  // purple
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+const map = L.map("map", { zoomControl: true });
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+const bounds = { All: L.latLngBounds([]) };
+const counts = {};
+
+for (const [city, places] of Object.entries(PLACES)) {
+  bounds[city] = L.latLngBounds([]);
+  for (const p of places) {
+    const color = TYPE_COLORS[p.type] || "#6B7280";
+    counts[p.type] = (counts[p.type] || 0) + 1;
+    const isTransport = p.type === "Transport";
+    L.circleMarker([p.lat, p.lng], {
+      radius: isTransport ? 10 : 8,
+      color: "#fff",
+      weight: 2,
+      fillColor: color,
+      fillOpacity: 0.95
+    })
+      .bindPopup(
+        `<div class="popup-name">${esc(p.name)}</div>` +
+        `<span class="popup-type" style="background:${color}">${esc(p.type)}</span>` +
+        `<span class="popup-city">${esc(city)}</span>` +
+        `<div class="popup-desc">${esc(p.desc)}</div>`,
+        { maxWidth: 280 }
+      )
+      .bindTooltip(esc(p.name), { direction: "top", offset: [0, -8] })
+      .addTo(map);
+    bounds[city].extend([p.lat, p.lng]);
+    bounds.All.extend([p.lat, p.lng]);
+  }
+}
+
+// Legend
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => {
+  const div = L.DomUtil.create("div", "legend");
+  div.innerHTML = "<h4>Type</h4>" + Object.entries(TYPE_COLORS).map(([t, c]) =>
+    `<div class="row"><span class="dot" style="background:${c}"></span>${t}<span class="count">${counts[t] || 0}</span></div>`
+  ).join("");
+  return div;
+};
+legend.addTo(map);
+
+// View buttons
+const PAD = { padding: [40, 40] };
+function show(view) {
+  map.flyToBounds(bounds[view], { ...PAD, duration: 0.8 });
+  document.querySelectorAll(".btns button").forEach(b =>
+    b.classList.toggle("active", b.dataset.view === view));
+}
+document.querySelectorAll(".btns button").forEach(b =>
+  b.addEventListener("click", () => show(b.dataset.view)));
+
+map.fitBounds(bounds.All, PAD);
+</script>
+</body>
+</html>
