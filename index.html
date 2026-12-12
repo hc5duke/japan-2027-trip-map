@@ -42,30 +42,15 @@
   .popup-type { display:inline-block; font-size:11px; font-weight:600; color:#fff; padding:2px 8px; border-radius:999px; margin-bottom:6px; letter-spacing:.3px; }
   .popup-city { font-size:11px; color:var(--muted); margin-left:6px; }
   .popup-desc { font-size:13px; color:#374151; line-height:1.4; }
-  .controls { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  .toggle { display:flex; align-items:center; gap:6px; font-size:14px; cursor:pointer; user-select:none; }
-  .toggle input { margin:0; cursor:pointer; }
-  .leaflet-districts-pane { pointer-events:none; }
-  .leaflet-districts-pane * { pointer-events:none !important; }
-  .district-label { background:none; border:none; }
-  .district-label span {
-    display:block; transform:translate(-50%, -50%); white-space:nowrap;
-    font-size:12px; font-weight:650; letter-spacing:.4px; text-transform:uppercase;
-    color:rgba(30,58,95,.7);
-    text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
-  }
 </style>
 </head>
 <body>
 <header>
   <h1>Japan Trip <span>·</span> Tokyo &amp; Kyoto</h1>
-  <div class="controls">
-    <label class="toggle"><input type="checkbox" id="toggle-districts" checked> Districts</label>
-    <div class="btns">
-      <button data-view="All" class="active">All</button>
-      <button data-view="Tokyo">Tokyo</button>
-      <button data-view="Kyoto">Kyoto</button>
-    </div>
+  <div class="btns">
+    <button data-view="All" class="active">All</button>
+    <button data-view="Tokyo">Tokyo</button>
+    <button data-view="Kyoto">Kyoto</button>
   </div>
 </header>
 <div id="map"></div>
@@ -125,54 +110,6 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_M
   maxZoom: 19,
   attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012'
 }).addTo(map);
-
-// District shading — drawn in its own pane below the markers (overlayPane is z 400),
-// non-interactive so it never intercepts marker clicks, tooltips, or popups.
-const DISTRICTS = [
-  // Tokyo
-  {name:"Asakusa",                 lat:35.7128, lng:139.7960, r:700},
-  {name:"Harajuku / Shibuya",      lat:35.6650, lng:139.7020, r:1100},
-  {name:"Shinjuku",                lat:35.6900, lng:139.6995, r:1000},
-  {name:"Ginza",                   lat:35.6715, lng:139.7660, r:700},
-  {name:"Akihabara",               lat:35.6995, lng:139.7725, r:550},
-  {name:"Odaiba",                  lat:35.6265, lng:139.7760, r:1200},
-  {name:"Chiyoda (Imperial Palace)", lat:35.6852, lng:139.7528, r:1000},
-  // Kyoto
-  {name:"Gion / Higashiyama",      lat:34.9990, lng:135.7810, r:900},
-  {name:"Arashiyama",              lat:35.0150, lng:135.6740, r:1200},
-  {name:"Downtown (Nishiki / Pontocho)", lat:35.0055, lng:135.7660, r:600},
-  {name:"Fushimi",                 lat:34.9550, lng:135.7720, r:1500}
-];
-
-map.createPane("districts");
-map.getPane("districts").style.zIndex = 350;
-
-const districtLayer = L.layerGroup();
-for (const d of DISTRICTS) {
-  L.circle([d.lat, d.lng], {
-    pane: "districts",
-    radius: d.r,
-    color: "#5b7fa6",
-    weight: 1,
-    opacity: 0.5,
-    dashArray: "4 4",
-    fillColor: "#7fa7d4",
-    fillOpacity: 0.12,
-    interactive: false
-  }).addTo(districtLayer);
-  L.marker([d.lat, d.lng], {
-    pane: "districts",
-    interactive: false,
-    keyboard: false,
-    icon: L.divIcon({ className: "district-label", html: `<span>${esc(d.name)}</span>`, iconSize: [0, 0] })
-  }).addTo(districtLayer);
-}
-districtLayer.addTo(map);
-
-document.getElementById("toggle-districts").addEventListener("change", e => {
-  if (e.target.checked) districtLayer.addTo(map);
-  else map.removeLayer(districtLayer);
-});
 
 const bounds = { All: L.latLngBounds([]) };
 const counts = {};
